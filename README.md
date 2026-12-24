@@ -15,6 +15,9 @@ Screenshots and demo videos are in the [`Demo`](./Demo/) folder.
 - [Notification demo](./Demo/Demo-Notification.mp4)
 - [Additional video](./Demo/Video.mp4)
 
+https://github.com/user-attachments/assets/7646ca6d-1a58-47ab-b830-6706248a8d10
+
+
 ## Install on Android
 
 Download `Phantom.apk` from the project's GitHub Releases page, open it, and follow Android's install prompts. Allow your browser or file manager to install unknown apps if requested. No PC or ADB is needed.
