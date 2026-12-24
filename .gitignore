@@ -1,0 +1,18 @@
+# Android build output and local configuration
+/android/.gradle/
+/android/app/build/
+/android/app/src/main/assets/www/
+/android/local.properties
+/android/keystore.properties
+/android/phantom-release.jks
+
+# Generated installers
+*.apk
+
+# Local tooling and operating-system files
+/.idea/
+/.vscode/
+/node_modules/
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,18 @@
+{
+  "name": "Phantom",
+  "short_name": "Phantom",
+  "description": "Mobile wallet UI simulator",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "assets/phantom-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

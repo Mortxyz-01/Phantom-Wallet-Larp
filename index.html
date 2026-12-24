@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="Phantom" />
+  <title>Phantom</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="stage">
+    <div class="phone-shell" id="phoneShell">
+      <!-- Simulated Android Heads-Up Push Notification -->
+      <div class="push-notif" id="pushNotif" aria-hidden="true">
+        <div class="push-notif-icon">
+          <svg viewBox="0 0 128 128" width="34" height="34">
+            <rect width="128" height="128" rx="28" fill="#AB9FF2"/>
+              <path d="M16 74c0-19 17-38 40-46 18-6 35-5 46 7 15 13 8 47-5 52-12 6-21-6-20-17-1 13-13 20-25 15-8-3-10-11-4-19-7 10-15 17-23 17-10 0-14-4-9-9Z" fill="#fff"/>
+              <ellipse cx="80" cy="58" rx="6" ry="8" fill="#AB9FF2"/>
+              <ellipse cx="101" cy="58" rx="6" ry="8" fill="#AB9FF2"/>
+          </svg>
+        </div>
+        <div class="push-notif-body">
+          <div class="push-notif-top">
+            <span class="push-notif-app">Phantom</span>
+            <span class="push-notif-time">now</span>
+          </div>
+          <div class="push-notif-title" id="pushNotifTitle">Received 250 SOL</div>
+          <div class="push-notif-msg" id="pushNotifMsg">+$14,685.00 deposited to Account 1</div>
+        </div>
+      </div>
+
+      <!-- Optional Simulated Android Status Bar (Hidden on real mobile by default) -->
+      <div class="android-status-bar" id="androidStatusBar">
+        <div class="status-left">
+          <span class="status-time" id="statusTime">11:50</span>
+        </div>
+        <div class="status-right">
+          <span class="status-5g">5G</span>
+          <svg width="14" height="11" viewBox="0 0 16 12" fill="currentColor">
+            <rect x="0" y="8" width="2.4" height="4" rx="0.6"/>
+            <rect x="4" y="5.5" width="2.4" height="6.5" rx="0.6"/>
+            <rect x="8" y="3" width="2.4" height="9" rx="0.6"/>
+            <rect x="12" y="0.5" width="2.4" height="11.5" rx="0.6"/>
+          </svg>
+          <div class="android-battery">
+            <div class="android-battery-body">
+              <div class="android-battery-fill"></div>
+            </div>
+            <span class="battery-pct">26%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Top Navigation Bar (Avatar + Home | Trade | Predict Pills) -->
+      <header class="top-nav-bar" id="topNavBar">
+        <button class="avatar-btn" id="avatarTrigger" aria-label="Accounts">
+          <span class="avatar-inner" id="headerAvatar"></span>
+        </button>
+
+        <nav class="top-pills" aria-label="Primary navigation">
+          <button class="top-pill active" data-tab="home">Home</button>
+          <button class="top-pill" data-tab="trade">Trade</button>
+          <button class="top-pill" data-tab="predict">Predict</button>
+        </nav>
+      </header>
+
+      <!-- Main Scrollable Viewport -->
+      <main class="app-content" id="appContent">
+        <!-- Pull-to-Refresh Indicator -->
+        <div class="ptr-indicator" id="ptrIndicator" aria-hidden="true">
+          <div class="ptr-spinner"></div>
+        </div>
+
+        <!-- ==================== TAB 1: HOME ==================== -->
+        <section class="tab-view active" id="tab-home">
+          <!-- Left-Aligned Account & Portfolio Header (Hold 5s for Custom LARP Panel) -->
+          <div class="portfolio-hero" id="portfolioHero">
+            <button class="account-selector" id="accountTrigger" title="Tap to switch accounts • Hold 5s to customize">
+              <span id="accountName">Account 1</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+
+            <div class="total-balance" id="totalBalance" title="Hold 5s to customize">$0.04</div>
+
+            <div class="pnl-row positive" id="pnlRow">
+              <span class="pnl-dollar" id="pnlDollar">+&lt;$0.01</span>
+              <span class="pnl-badge" id="pnlPercent">+2.10%</span>
+            </div>
+          </div>
+
+          <!-- Two Large Stadium Action Buttons: Send & + Deposit -->
+          <div class="primary-actions">
+            <button class="pill-action-btn" id="btnHomeSend">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20.9 3.6c.7-.3 1.4.4 1.1 1.1l-6.6 15.3c-.3.8-1.4.7-1.6-.1l-1.8-5.9-5.9-1.8c-.8-.2-.9-1.3-.1-1.6L20.9 3.6z"/>
+              </svg>
+              <span>Send</span>
+            </button>
+            <button class="pill-action-btn" id="btnHomeDeposit">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              <span>Deposit</span>
+            </button>
+          </div>
+
+          <!-- Cash Card (Earning 6% APY) -->
+          <button class="cash-card" id="homeCashCard">
+            <div class="cash-card-left">
+              <div class="cash-circle-icon">
+                <svg width="20" height="15" viewBox="0 0 24 18" fill="none">
+                  <rect x="1" y="1" width="22" height="16" rx="3.4" fill="#FFFFFF"/>
+                  <circle cx="12" cy="9" r="3" fill="#1C1C20"/>
+                  <circle cx="5" cy="9" r="1.2" fill="#1C1C20"/>
+                  <circle cx="19" cy="9" r="1.2" fill="#1C1C20"/>
+                </svg>
+              </div>
+              <div class="cash-text">
+                <div class="cash-title">Cash</div>
+                <div class="cash-apy" id="cashApyLabel">Earning 6% APY</div>
+              </div>
+            </div>
+            <div class="cash-amount" id="homeCashBalance">$0.00</div>
+          </button>
+
+          <!-- TARGETS Promo Card (Dismissible) -->
+          <div class="targets-card" id="targetsCard">
+            <button class="targets-close" id="btnCloseTargets" aria-label="Dismiss">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+
+            <div class="targets-content" id="targetsCardBody">
+              <div class="targets-eyebrow">TARGETS</div>
+              <div class="targets-headline">Pick which price hits first. Get paid if you're right.</div>
+              <div class="targets-cta">
+                <span>Explore Targets</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </div>
+            </div>
+
+            <img class="targets-art targets-art-img" src="assets/targets-art.jpg" alt="" aria-hidden="true" />
+          </div>
+
+          <!-- Tokens Section -->
+          <div class="home-section">
+            <button class="section-link-head" id="btnTokensHeader">
+              <span>Tokens</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+            <div class="token-list" id="tokenList"></div>
+          </div>
+
+          <!-- Perps Section (Matches Screenshot #9: ZEC $94.67M Shorts, Bearish, 33% Long / 67% Short) -->
+          <div class="home-section">
+            <button class="section-link-head" id="btnPerpsHeader">
+              <span>Perps</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+            <div class="home-open-perps" id="homePerpsList"></div>
+            <div class="hscroll-strip" id="homePerpsStrip"></div>
+          </div>
+
+          <!-- Predictions Section (Matches Screenshot #9: HYPE 5min & Boxing) -->
+          <div class="home-section">
+            <button class="section-link-head" id="btnHomePredictionsHeader">
+              <span>Predictions</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+            <div class="hscroll-strip" id="homePredictionsStrip"></div>
+          </div>
+
+          <!-- Watchlist Section (Matches Screenshot #9: BTC, ETH, SOL Live Market Prices) -->
+          <div class="home-section">
+            <button class="section-link-head" id="btnWatchlistHeader">
+              <span>Watchlist</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+            <div class="watchlist-rows" id="watchlistRows"></div>
+          </div>
+
+          <!-- Support Section (Matches Screenshot #9) -->
+          <div class="home-section support-section">
+            <div class="section-static-head">Support</div>
+            <button class="support-link-row" id="btnSupportFaq">
+              <span>View FAQ</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+            <button class="support-link-row" id="btnSupportChat">
+              <span>Chat with us</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+            <button class="disclosures-link" id="btnManageTokens">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+              </svg>
+              <span>View Disclosures</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: TRADE ==================== -->
+        <section class="tab-view" id="tab-trade">
+          <!-- For You -->
+          <div class="home-section" style="margin-top:8px;">
+            <div class="section-static-head" style="margin-bottom:4px;">For You</div>
+            <div class="section-subcopy">Based on your activity</div>
+            <div class="hscroll-strip" id="tradeForYouStrip"></div>
+          </div>
+
+          <!-- Explore Markets -->
+          <div class="home-section">
+            <button class="section-link-head" id="btnExploreMarketsHead">
+              <span>Explore Markets</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+
+            <div class="market-filter-row" id="tradeMarketFilters">
+              <button class="filter-chip icon-only" data-filter="Favorites" aria-label="Favorites">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+              </button>
+              <button class="filter-chip active" data-filter="Trending">Trending</button>
+              <button class="filter-chip" data-filter="Perps">Perps</button>
+              <button class="filter-chip" data-filter="Memes">Memes</button>
+              <button class="filter-chip" data-filter="Graduated">Graduated</button>
+            </div>
+
+            <div class="flat-market-list" id="tradeExploreList"></div>
+          </div>
+
+          <!-- Live Trades -->
+          <div class="home-section">
+            <button class="section-link-head" id="btnLiveTradesHead">
+              <span>Live Trades</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+            <div class="section-subcopy" style="margin-top:-6px;">Top traders' latest moves</div>
+            <div class="flat-market-list" id="tradeLiveList"></div>
+          </div>
+
+          <!-- Top Traders -->
+          <div class="home-section">
+            <button class="section-link-head" id="btnTopTradersHead">
+              <span>Top Traders</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+            <div class="flat-market-list" id="tradeTopTradersList"></div>
+          </div>
+
+          <!-- Memes -->
+          <div class="home-section">
+            <button class="section-link-head" id="btnMemesHead">
+              <span>Memes</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+            <div class="hscroll-strip" id="tradeMemesStrip"></div>
+          </div>
+
+          <!-- Earnings -->
+          <div class="home-section">
+            <button class="section-link-head" id="btnEarningsHead">
+              <span>Earnings</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+            <div class="hscroll-strip" id="tradeEarningsStrip"></div>
+          </div>
+
+          <!-- News -->
+          <div class="home-section">
+            <button class="section-link-head" id="btnNewsHead">
+              <span>News</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+            <div class="news-list" id="tradeNewsList"></div>
+            <p class="legal-disclaimer">
+              Token lists are generated using market data provided by various third party providers as well as artificial intelligence. Performance shown is based on the selected period. Past performance is not indicative of future performance. Trading involves significant risk.
+              <a href="#" class="disclosure-accent" id="btnTradeDisclosure">View Disclosures</a>
+            </p>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: PREDICT ==================== -->
+        <section class="tab-view" id="tab-predict">
+          <!-- Uppercase Category Text Tabs (ALL | CRYPTO | SPORTS | POLITICS | ECONOMICS | ENT) -->
+          <div class="predict-cat-tabs" id="predictCats">
+            <button class="pcat-tab active" data-cat="ALL">ALL</button>
+            <button class="pcat-tab" data-cat="CRYPTO">CRYPTO</button>
+            <button class="pcat-tab" data-cat="SPORTS">SPORTS</button>
+            <button class="pcat-tab" data-cat="POLITICS">POLITICS</button>
+            <button class="pcat-tab" data-cat="ECONOMICS">ECONOMICS</button>
+            <button class="pcat-tab" data-cat="ENTERTAINMENT">ENTERTAINMENT</button>
+          </div>
+
+          <!-- Featured Matchup Chart Card -->
+          <div id="predictActivePositionsWrap"></div>
+          <div id="predictFeaturedWrap"></div>
+
+          <!-- 5 Minute Markets -->
+          <div class="home-section" id="predict5mSection">
+            <div class="section-static-head">5 Minute Markets</div>
+            <div class="hscroll-strip" id="predict5mStrip"></div>
+          </div>
+
+          <!-- Live Events Section (Matches real_01_home.png 'Live >' with red status!) -->
+          <div class="home-section hidden" id="predictLiveSection">
+            <button class="section-link-head" id="btnPredictLiveHead">
+              <span>Live</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+            <div class="flat-market-list" id="predictLiveList"></div>
+          </div>
+
+          <!-- Upcoming -->
+          <div class="home-section" id="predictUpcomingSection">
+            <button class="section-link-head">
+              <span>Upcoming</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+            <div class="hscroll-strip" id="predictUpcomingStrip"></div>
+          </div>
+
+          <!-- Category Event Lists (Soccer, Boxing, Crypto, Basketball, American Football) -->
+          <div id="predictCategoriesContainer"></div>
+        </section>
+      </main>
+
+      <!-- Floating Speed-Dial Menu for Lavender '+' FAB (Matches Real Phantom Android!) -->
+      <div class="fab-backdrop" id="fabBackdrop"></div>
+      <div class="fab-speed-dial" id="fabSpeedDial" aria-hidden="true">
+        <button class="fab-sd-row" id="fabActSend">
+          <span class="fab-sd-label">Send</span>
+          <span class="fab-sd-circle">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M20.9 3.6c.7-.3 1.4.4 1.1 1.1l-6.6 15.3c-.3.8-1.4.7-1.6-.1l-1.8-5.9-5.9-1.8c-.8-.2-.9-1.3-.1-1.6L20.9 3.6z"/></svg>
+          </span>
+        </button>
+        <button class="fab-sd-row" id="fabActReceive">
+          <span class="fab-sd-label">Receive</span>
+          <span class="fab-sd-circle">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <circle cx="7.2" cy="7.2" r="3.2"/>
+              <circle cx="16.8" cy="7.2" r="3.2"/>
+              <circle cx="7.2" cy="16.8" r="3.2"/>
+              <path d="M14.2 14.2h2.2v2.2M19.8 14.2v5.4h-5.4"/>
+            </svg>
+          </span>
+        </button>
+        <button class="fab-sd-row" id="fabActDeposit">
+          <span class="fab-sd-label">Deposit</span>
+          <span class="fab-sd-circle">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9.5" fill="currentColor"/>
+              <path d="M12 6.8v10.4M14.3 9.4c0-1.1-1-1.8-2.3-1.8s-2.3.7-2.3 1.7c0 1.1.9 1.6 2.3 1.9 1.4.3 2.4.8 2.4 2 0 1.1-1 1.9-2.4 1.9s-2.4-.7-2.4-1.9" stroke="#B4A7FA" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </button>
+        <button class="fab-sd-row" id="fabActTrade">
+          <span class="fab-sd-label">Trade</span>
+          <span class="fab-sd-circle">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 4h4v4"/>
+              <path d="M4 18c4.5 0 6.5-14 16-14"/>
+              <path d="M16 20h4v-4"/>
+              <path d="M4 6c4.5 0 6.5 14 16 14"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      <!-- Floating Bottom Bar: Search Phantom Pill + Lavender '+' FAB -->
+      <div class="bottom-floating-bar">
+        <div class="search-pill-trigger" id="btnOpenSearch" role="button" tabindex="0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7.5"/>
+            <line x1="20.5" y1="20.5" x2="16.4" y2="16.4"/>
+          </svg>
+          <span style="flex:1;text-align:left;">Search Phantom</span>
+          <button class="search-paste-btn" id="btnSearchPaste" aria-label="Paste from clipboard" title="Paste">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="8" y="2" width="8" height="4" rx="1"/>
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+            </svg>
+          </button>
+        </div>
+
+        <button class="fab-plus-btn" id="btnOpenPlus" aria-label="Quick actions">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Full-Screen Search Overlay (Opened by Search Phantom pill) -->
+      <div class="search-overlay" id="searchOverlay" aria-hidden="true">
+        <div class="search-overlay-head">
+          <div class="search-input-pill">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7.5"/><line x1="20.5" y1="20.5" x2="16.4" y2="16.4"/>
+            </svg>
+            <input type="text" id="exploreSearchInput" placeholder="Search Phantom" autocomplete="off" />
+          </div>
+          <button class="search-cancel-btn" id="btnCloseSearch">Cancel</button>
+        </div>
+
+        <div class="search-overlay-body">
+          <div class="explore-section" id="searchLiveSection">
+            <h3 class="sub-heading" id="searchResultsHeading">Trending Tokens</h3>
+            <div class="token-list" id="trendingList"></div>
+          </div>
+
+          <div class="explore-section" id="searchSitesSection">
+            <h3 class="sub-heading">Top Sites</h3>
+            <div class="dapp-grid" id="dappGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast Feedback -->
+      <div class="toast" id="toast"></div>
+
+      <!-- Slide-Out Account Drawer -->
+      <div class="drawer-backdrop" id="drawerBackdrop"></div>
+      <aside class="account-drawer phantom-sidebar" id="accountDrawer" aria-hidden="true">
+        <div class="psb-header">
+          <div class="psb-user">
+            <div class="psb-avatar" id="drawerAvatar"></div>
+            <span class="psb-handle" id="drawerHandleName">@account1</span>
+          </div>
+          <button class="psb-copy-btn" id="btnDrawerCopyQuick" aria-label="Copy Addresses">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+
+        <nav class="psb-nav">
+          <button class="psb-item accent" id="btnDrawerConnectX">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            <span>Connect to X</span>
+          </button>
+          <button class="psb-item" id="btnDrawerProfile">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Profile</span>
+          </button>
+          <button class="psb-item" id="btnDrawerChats">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Chats</span>
+          </button>
+          <button class="psb-item" id="btnDrawerWatchlist">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <span>Watchlist</span>
+          </button>
+          <button class="psb-item" id="btnDrawerActivity">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+            <span>History</span>
+          </button>
+          <button class="psb-item" id="btnDrawerEarn">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+            <span>Earn</span>
+          </button>
+          <button class="psb-item" id="btnDrawerFeedback">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg>
+            <span>Share feedback</span>
+          </button>
+        </nav>
+
+        <div class="psb-footer">
+          <button class="psb-help-pill" id="btnDrawerHelp">Help &amp; Support</button>
+          <button class="psb-gear-btn" id="btnDrawerSettings" aria-label="Settings">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Bottom Sheet Backdrop -->
+      <div class="sheet-backdrop" id="sheetBackdrop"></div>
+
+      <!-- Dynamic Bottom Sheet (Swap, Buy, Send, Deposit, Cash, Token Detail, Perp Detail, Predict Trade, Activity, Collectibles) -->
+      <div class="bottom-sheet" id="modalSheet" aria-hidden="true">
+        <div class="sheet-handle"></div>
+        <div class="sheet-content" id="modalSheetContent"></div>
+      </div>
+
+      <!-- SECRET LARP CONTROL PANEL SHEET (Hold 5s on Account 1 / Balance) -->
+      <div class="bottom-sheet larp-sheet" id="larpSheet" aria-hidden="true">
+        <div class="sheet-handle"></div>
+        <div class="larp-header">
+          <div>
+            <span class="larp-badge">SIMULATION TOOLS</span>
+            <h3>LARP Control Panel</h3>
+          </div>
+          <button class="sheet-close-btn" id="btnCloseLarp">✕</button>
+        </div>
+
+        <div class="larp-scroll">
+          <!-- Realtime Market Status -->
+          <div class="larp-group">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <label class="larp-label" style="margin:0;">Realtime Market Feed</label>
+              <span class="market-status-pill" id="marketStatusPill"><span class="status-dot"></span><span>Connecting...</span></span>
+            </div>
+            <div class="larp-toggles" style="margin-top:0;">
+              <label class="toggle-row">
+                <span>Realtime Market Prices (Live API)</span>
+                <input type="checkbox" id="toggleRealtimeMarket" />
+              </label>
+            </div>
+            <button class="larp-secondary-btn" id="btnSyncMarketNow" style="width:100%;">↻ Sync Market Prices Now</button>
+          </div>
+
+          <!-- Quick Set Target Total Balance -->
+          <div class="larp-group">
+            <label class="larp-label">Quick Set Total Balance (USD)</label>
+            <div class="larp-inline-row">
+              <input type="number" id="quickTargetUsd" step="any" placeholder="e.g. 169670.10" class="larp-input" />
+              <button class="larp-accent-btn" id="btnApplyTargetUsd">Set Balance</button>
+            </div>
+            <p class="larp-hint">Automatically adjusts SOL amount using live market prices so your total balance matches the target.</p>
+          </div>
+
+          <!-- Presets -->
+          <div class="larp-group">
+            <label class="larp-label">Quick Flex Presets (Active Account)</label>
+            <div class="preset-grid">
+              <button class="preset-btn" data-preset="exact">Fresh ($0.04)</button>
+              <button class="preset-btn" data-preset="degen">Degen ($18.4K)</button>
+              <button class="preset-btn" data-preset="whale">Whale ($485K)</button>
+              <button class="preset-btn" data-preset="millionaire">Baller ($4.2M)</button>
+              <button class="preset-btn" data-preset="rekt">Rekt (-78%)</button>
+            </div>
+          </div>
+
+          <!-- Instant Fake Deposit Notification -->
+          <div class="larp-group">
+            <label class="larp-label">Fake Incoming Deposit (Live Clip)</label>
+            <div class="larp-inline-row">
+              <input type="number" id="fakeDepAmount" value="250" step="any" placeholder="Amount" class="larp-input" />
+              <select id="fakeDepSymbol" class="larp-input"></select>
+              <select id="fakeDepDelay" class="larp-input" style="max-width:74px;">
+                <option value="2000">2s</option>
+                <option value="5000" selected>5s</option>
+                <option value="10000">10s</option>
+              </select>
+              <button class="larp-accent-btn" id="btnTriggerDeposit">Send</button>
+            </div>
+            <div class="larp-toggles" style="margin-top:6px;">
+              <label class="toggle-row">
+                <span>Send as Native Android System Notification</span>
+                <input type="checkbox" id="toggleNativePush" checked />
+              </label>
+            </div>
+            <p class="larp-hint">You can minimize the app after tapping Send — the native Android notification will still drop from the status bar!</p>
+          </div>
+
+          <!-- Automatic Fake Deposits -->
+          <div class="larp-group">
+            <label class="larp-label">Automatic Fake Deposits</label>
+            <div class="larp-grid-2">
+              <div>
+                <span class="mini-label">Interval (seconds, min 1)</span>
+                <input type="number" id="autoNotifInterval" class="larp-input" value="1" min="1" max="3600" step="1" />
+              </div>
+              <div>
+                <span class="mini-label">Number of Deposits (max 100)</span>
+                <input type="number" id="autoNotifCount" class="larp-input" value="10" min="1" max="100" step="1" />
+              </div>
+            </div>
+            <div class="larp-inline-row" style="margin-top:8px;">
+              <button class="larp-accent-btn" id="btnStartAutoNotifications">Start Auto Deposit</button>
+              <button class="larp-secondary-btn" id="btnStopAutoNotifications" disabled>Stop</button>
+            </div>
+            <p class="larp-hint" id="autoNotifStatus" role="status" aria-live="polite">Uses the amount and token selected above. Each deposit updates the local balance and sends a notification.</p>
+          </div>
+
+          <!-- Profile & Display -->
+          <div class="larp-group">
+            <label class="larp-label">Active Account &amp; Display</label>
+            <div class="larp-grid-2">
+              <div>
+                <span class="mini-label">Account Name</span>
+                <input type="text" id="larpName" class="larp-input" />
+              </div>
+              <div>
+                <span class="mini-label">Handle / Tag</span>
+                <input type="text" id="larpHandle" class="larp-input" />
+              </div>
+              <div>
+                <span class="mini-label">Avatar (blank / whale / vault / URL)</span>
+                <input type="text" id="larpAvatar" class="larp-input" placeholder="Default / photo URL" />
+              </div>
+              <div>
+                <span class="mini-label">Wallet Address</span>
+                <input type="text" id="larpAddress" class="larp-input" />
+              </div>
+            </div>
+
+            <div class="larp-toggles">
+              <label class="toggle-row">
+                <span>Slow Price Drift (only when Realtime is OFF)</span>
+                <input type="checkbox" id="toggleLiveTick" />
+              </label>
+              <label class="toggle-row">
+                <span>Show Simulated Android Status Bar</span>
+                <input type="checkbox" id="toggleStatusBar" />
+              </label>
+              <label class="toggle-row">
+                <span>Show Cash Card on Home</span>
+                <input type="checkbox" id="toggleCashCard" />
+              </label>
+              <label class="toggle-row">
+                <span>Show TARGETS Banner</span>
+                <input type="checkbox" id="toggleTargetsCard" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Cash Balance & APY -->
+          <div class="larp-group">
+            <label class="larp-label">Cash Balance &amp; APY</label>
+            <div class="larp-grid-2">
+              <div>
+                <span class="mini-label">Cash Balance (USD)</span>
+                <input type="number" id="larpCashBalance" class="larp-input" step="any" placeholder="0.00" />
+              </div>
+              <div>
+                <span class="mini-label">Subtitle Text</span>
+                <input type="text" id="larpCashApy" class="larp-input" placeholder="Earning 6% APY" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Custom PnL Override -->
+          <div class="larp-group">
+            <label class="larp-label">Custom 24h PnL Override (blank = auto)</label>
+            <div class="larp-grid-2">
+              <div>
+                <span class="mini-label">PnL Dollar (e.g. 25400 or -4200)</span>
+                <input type="number" id="larpPnlDollar" class="larp-input" placeholder="Auto" step="any" />
+              </div>
+              <div>
+                <span class="mini-label">PnL % (e.g. 18.5 or -12.4)</span>
+                <input type="number" id="larpPnlPct" class="larp-input" placeholder="Auto" step="any" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Perps Positions Editor -->
+          <div class="larp-group">
+            <label class="larp-label">Edit Open Perps Positions</label>
+            <div class="larp-token-editor" id="larpPerpsEditor"></div>
+            <div class="larp-grid-2" style="margin-top:4px;">
+              <input type="text" id="newPerpSym" class="larp-input" placeholder="Market (e.g. SOL-PERP)" />
+              <select id="newPerpSide" class="larp-input">
+                <option value="LONG">LONG</option>
+                <option value="SHORT">SHORT</option>
+              </select>
+              <input type="number" id="newPerpLev" class="larp-input" placeholder="Leverage (e.g. 10)" value="10" step="1" />
+              <input type="number" id="newPerpMargin" class="larp-input" placeholder="Margin USD (e.g. 5000)" step="any" />
+              <input type="number" id="newPerpEntry" class="larp-input" placeholder="Entry Price" step="any" />
+              <input type="number" id="newPerpMark" class="larp-input" placeholder="Mark Price" step="any" />
+            </div>
+            <button class="larp-secondary-btn" id="btnAddPerp" style="margin-top:6px;width:100%;">+ Add Perps Position</button>
+          </div>
+
+          <!-- Edit Existing Tokens -->
+          <div class="larp-group">
+            <label class="larp-label">Edit Token Balances</label>
+            <div class="larp-token-editor" id="larpTokenEditor"></div>
+          </div>
+
+          <!-- Add Custom Memecoin -->
+          <div class="larp-group">
+            <label class="larp-label">Add Token / Memecoin (Symbol or CA)</label>
+            <div class="larp-inline-row">
+              <input type="text" id="newTokQuery" class="larp-input" placeholder="Symbol / Contract Address (e.g. FARTCOIN, PEPE)" />
+              <button class="larp-secondary-btn" id="btnLookupToken" style="white-space:nowrap;">Live Search</button>
+            </div>
+            <div class="larp-grid-2">
+              <input type="text" id="newTokName" class="larp-input" placeholder="Name (e.g. Fartcoin)" />
+              <input type="text" id="newTokSym" class="larp-input" placeholder="Symbol (e.g. FART)" />
+              <input type="number" id="newTokBal" class="larp-input" placeholder="Amount (e.g. 50000)" step="any" />
+              <input type="number" id="newTokPrice" class="larp-input" placeholder="Price USD (blank = auto live)" step="any" />
+              <input type="number" id="newTokChange" class="larp-input" placeholder="24h % (blank = auto live)" step="any" />
+              <select id="newTokChain" class="larp-input">
+                <option value="sol">Solana</option>
+                <option value="eth">Ethereum</option>
+                <option value="base">Base</option>
+                <option value="btc">Bitcoin</option>
+              </select>
+            </div>
+            <button class="larp-secondary-btn" id="btnAddToken" style="margin-top:8px;width:100%;">+ Add Token</button>
+          </div>
+
+          <div class="larp-footer-actions">
+            <button class="larp-accent-btn" id="btnSaveLarp" style="flex:1;">Save Changes</button>
+            <button class="larp-danger-btn" id="btnResetLarp">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FULL-SCREEN / ROUNDED SHEET NATIVE FLOW OVERLAY -->
+      <div class="full-overlay-backdrop" id="fullOverlayBackdrop"></div>
+      <div class="full-overlay" id="fullOverlay" aria-hidden="true"></div>
+
+      <!-- TRANSACTION CONFIRMING / CONFIRMED OVERLAY -->
+      <div class="tx-confirm-overlay" id="txConfirmOverlay" aria-hidden="true"></div>
+
+      <!-- BIOMETRIC / 6-DIGIT PIN LOCK SCREEN -->
+      <div class="lock-screen-overlay" id="lockScreenOverlay" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <script src="icons.js"></script>
+  <script src="qr.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
