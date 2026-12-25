@@ -1,14 +1,17 @@
 (() => {
   const STORAGE_KEY = 'phantom_larp_state_v7';
-  const HOLD_DURATION_MS = 5000; // Only access to custom balance panel: hold 5s on Account 1 / Balance (or Ctrl+K)
+  const HOLD_DURATION_MS = 3000;
   const Icons = window.PhantomIcons;
   const QR = window.PhantomQR;
 
-  const isNativeAndroid = () => typeof window.PhantomNative !== 'undefined';
-  const isMobileViewport = () => isNativeAndroid() || window.matchMedia('(max-width: 520px)').matches;
+  const isNativeApp = () => typeof window.PhantomNative !== 'undefined';
+  const isNativeIOS = () => isNativeApp() && window.PhantomNative.platform === 'ios';
+  const isNativeAndroid = () => isNativeApp();
+  const isMobileViewport = () => isNativeApp() || window.matchMedia('(max-width: 520px)').matches;
+  const nativeOsLabel = () => (isNativeIOS() ? 'iOS' : 'Android');
 
   function nativeCopy(text) {
-    if (isNativeAndroid() && window.PhantomNative.copyText) {
+    if (isNativeApp() && window.PhantomNative.copyText) {
       window.PhantomNative.copyText(String(text));
       return;
     }
@@ -16,8 +19,8 @@
   }
 
   async function nativeReadClipboard() {
-    if (isNativeAndroid() && window.PhantomNative.readClipboard) {
-      try { return String(window.PhantomNative.readClipboard() || ''); } catch { return ''; }
+    if (isNativeApp() && window.PhantomNative.readClipboard) {
+      try { return String((await window.PhantomNative.readClipboard()) || ''); } catch { return ''; }
     }
     try {
       if (navigator.clipboard?.readText) return await navigator.clipboard.readText();
@@ -83,10 +86,15 @@
 
   function nativeSaveImage(dataUrl, filename = `Phantom_PnL_${Date.now()}.png`) {
     const b64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
-    if (isNativeAndroid() && window.PhantomNative.saveImageToGallery) {
+    if (isNativeApp() && window.PhantomNative.saveImageToGallery) {
       try {
-        const ok = window.PhantomNative.saveImageToGallery(b64, filename);
-        showToast(ok ? 'Saved to Gallery' : 'Could not save image');
+        const res = window.PhantomNative.saveImageToGallery(b64, filename);
+        if (res && typeof res.then === 'function') {
+          res.then((ok) => showToast(ok ? (isNativeIOS() ? 'Saved to Photos' : 'Saved to Gallery') : 'Could not save image'))
+            .catch(() => showToast('Could not save image'));
+        } else {
+          showToast(res ? (isNativeIOS() ? 'Saved to Photos' : 'Saved to Gallery') : 'Could not save image');
+        }
         return;
       } catch { /* fallback */ }
     }
@@ -105,7 +113,7 @@
   };
 
   window.__phantomNotificationPermissionResult = (granted) => {
-    if (!granted) showToast('Allow Phantom notifications in Android Settings to receive system alerts.');
+    if (!granted) showToast(`Allow Phantom notifications in ${nativeOsLabel()} Settings to receive system alerts.`);
   };
 
   function nativeAuthenticateBiometric(cb) {
@@ -1011,12 +1019,15 @@
     marketStatusPill: document.getElementById('marketStatusPill'),
     toast: document.getElementById('toast'),
     pushNotif: document.getElementById('pushNotif'),
+    pushNotifIcon: document.getElementById('pushNotifIcon'),
     pushNotifTitle: document.getElementById('pushNotifTitle'),
     pushNotifMsg: document.getElementById('pushNotifMsg'),
     fullOverlay: document.getElementById('fullOverlay'),
     txConfirmOverlay: document.getElementById('txConfirmOverlay'),
     lockScreenOverlay: document.getElementById('lockScreenOverlay')
   };
+
+  if (el.pushNotifIcon) el.pushNotifIcon.innerHTML = Icons.phantomGhostSVG(36);
 
   let toastTimer = null;
   function showToast(msg, duration = 2300) {
@@ -1029,8 +1040,13 @@
   function showPushBanner(title, msg) {
     el.pushNotifTitle.textContent = title;
     el.pushNotifMsg.textContent = msg;
+    el.pushNotif.setAttribute('aria-hidden', 'false');
     el.pushNotif.classList.add('show');
-    setTimeout(() => el.pushNotif.classList.remove('show'), 4500);
+    clearTimeout(showPushBanner.timer);
+    showPushBanner.timer = setTimeout(() => {
+      el.pushNotif.classList.remove('show');
+      el.pushNotif.setAttribute('aria-hidden', 'true');
+    }, 4500);
   }
 
   function setMarketStatus(stateName, label) {
@@ -6950,7 +6966,7 @@
       }
     }
     if (status === 'permission') {
-      setAutoNotificationStatus(true, 'Waiting for Android notification permission...');
+      setAutoNotificationStatus(true, `Waiting for ${nativeOsLabel()} notification permission...`);
     } else if (status === 'running') {
       setAutoNotificationStatus(true, `Deposited ${sent} of ${total}...`);
     } else if (status === 'completed') {
@@ -6964,7 +6980,7 @@
     } else if (status === 'denied') {
       autoNotificationNative = false;
       autoDepositContext = null;
-      setAutoNotificationStatus(false, 'Notification permission denied. Enable it in Android Settings.');
+      setAutoNotificationStatus(false, `Notification permission denied. Enable it in ${nativeOsLabel()} Settings.`);
     } else if (status === 'failed') {
       autoNotificationNative = false;
       autoDepositContext = null;
@@ -6994,20 +7010,20 @@
     const { title, message } = getFakeDepositNotification(acc, token, amount);
     autoDepositContext = { account: acc, token, amount, applied: 0 };
     const intervalMs = intervalSeconds * 1000;
-    if (isNativeAndroid() && document.getElementById('toggleNativePush').checked &&
+    if (isNativeApp() && document.getElementById('toggleNativePush').checked &&
         window.PhantomNative.startNotificationSequence) {
       try {
         const accepted = window.PhantomNative.startNotificationSequence(title, message, intervalMs, count, initialDelayMs);
         if (!accepted) {
           autoDepositContext = null;
-          showToast('Could not start the Android deposit sequence'); return;
+          showToast(`Could not start the ${nativeOsLabel()} deposit sequence`); return;
         }
         autoNotificationNative = true;
         setAutoNotificationStatus(true, 'Starting automatic deposits...');
         return;
       } catch {
         autoDepositContext = null;
-        showToast('Could not start the Android deposit sequence');
+        showToast(`Could not start the ${nativeOsLabel()} deposit sequence`);
         return;
       }
     }
@@ -7143,7 +7159,7 @@
   });
 
   // =========================================================================
-  // STEALTH 5-SECOND HOLD ON "Account 1 v" & BALANCE AREA (ONLY SECRET TRIGGER)
+  // STEALTH 3-SECOND HOLD ON ACCOUNT & BALANCE AREA (ONLY SECRET TRIGGER)
   // =========================================================================
   let heroHoldTimer = null;
   let heroHoldTriggered = false;
@@ -7264,11 +7280,7 @@
     nativeHaptic('tick');
     let clip = '';
     try {
-      if (window.PhantomNative && typeof window.PhantomNative.readClipboard === 'function') {
-        clip = window.PhantomNative.readClipboard() || '';
-      } else if (navigator.clipboard && navigator.clipboard.readText) {
-        clip = (await navigator.clipboard.readText()) || '';
-      }
+      clip = (await nativeReadClipboard()) || '';
     } catch (_) {}
     openSearchOverlay();
     if (clip) {
@@ -7515,10 +7527,7 @@
   })();
 
   document.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      openLarpPanel();
-    } else if (e.key === 'Escape') {
+    if (e.key === 'Escape') {
       // Match Android's Back behavior: dismiss only the topmost layer.
       if (el.modalSheet.classList.contains('show') || el.larpSheet.classList.contains('show')) {
         closeAllSheets();
@@ -7713,8 +7722,8 @@
   };
 
   // Init
-  if (isNativeAndroid()) {
-    document.documentElement.classList.add('native-android');
+  if (isNativeApp()) {
+    document.documentElement.classList.add(isNativeIOS() ? 'native-ios' : 'native-android');
     state.showStatusBar = false;
   }
   updateClock();
@@ -7722,5 +7731,12 @@
   renderAll();
   setupMarketEngine();
   syncLiveFxRates();
+  // Browser demo: show one realistic incoming deposit heads-up after the app settles.
+  // Native Android keeps its own system notification flow and skips this preview banner.
+  if (!isNativeAndroid()) {
+    setTimeout(() => {
+      showPushBanner('Received 250 SOL', '+$14,685.00 deposited to Account 1');
+    }, 1200);
+  }
   if (state.biometricLock) openLockScreen();
 })();

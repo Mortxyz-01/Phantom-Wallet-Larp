@@ -1,0 +1,36 @@
+name: Phantom
+options:
+  bundleIdPrefix: app.phantom
+  deploymentTarget:
+    iOS: "15.0"
+  xcodeVersion: "15.0"
+
+targets:
+  Phantom:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: Phantom
+        excludes:
+          - www
+      - path: Phantom/www
+        type: folder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.phantom.sim
+        PRODUCT_NAME: Phantom
+        MARKETING_VERSION: "26.12.3"
+        CURRENT_PROJECT_VERSION: "3"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_FILE: Phantom/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SUPPORTS_MACCATALYST: NO
+        CODE_SIGN_STYLE: Automatic
+    preBuildScripts:
+      - name: Sync Web Assets
+        script: |
+          if [ -f "${SRCROOT}/sync-www.sh" ]; then
+            bash "${SRCROOT}/sync-www.sh"
+          fi

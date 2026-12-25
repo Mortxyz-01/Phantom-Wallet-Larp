@@ -1,0 +1,38 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'ios/**'
+      - 'index.html'
+      - 'styles.css'
+      - 'app.js'
+      - 'icons.js'
+      - 'qr.js'
+      - 'manifest.json'
+      - 'assets/**'
+      - 'fonts/**'
+      - 'build-ipa.sh'
+      - '.github/workflows/build-ios.yml'
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build unsigned Phantom.ipa
+        run: |
+          chmod +x ios/sync-www.sh build-ipa.sh
+          ./build-ipa.sh
+
+      - name: Upload Phantom.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Phantom-iOS-IPA
+          path: Phantom.ipa
+          if-no-files-found: error

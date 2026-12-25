@@ -6,25 +6,19 @@
   <meta name="theme-color" content="#000000" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Phantom" />
+  <link rel="apple-touch-icon" href="assets/phantom-icon.png" />
   <title>Phantom</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=emoji-center-6" />
 </head>
 <body>
   <div class="stage">
     <div class="phone-shell" id="phoneShell">
       <!-- Simulated Android Heads-Up Push Notification -->
       <div class="push-notif" id="pushNotif" aria-hidden="true">
-        <div class="push-notif-icon">
-          <svg viewBox="0 0 128 128" width="34" height="34">
-            <rect width="128" height="128" rx="28" fill="#AB9FF2"/>
-              <path d="M16 74c0-19 17-38 40-46 18-6 35-5 46 7 15 13 8 47-5 52-12 6-21-6-20-17-1 13-13 20-25 15-8-3-10-11-4-19-7 10-15 17-23 17-10 0-14-4-9-9Z" fill="#fff"/>
-              <ellipse cx="80" cy="58" rx="6" ry="8" fill="#AB9FF2"/>
-              <ellipse cx="101" cy="58" rx="6" ry="8" fill="#AB9FF2"/>
-          </svg>
-        </div>
+        <div class="push-notif-icon" id="pushNotifIcon" aria-label="Phantom wallet logo"></div>
         <div class="push-notif-body">
           <div class="push-notif-top">
             <span class="push-notif-app">Phantom</span>
@@ -79,16 +73,16 @@
 
         <!-- ==================== TAB 1: HOME ==================== -->
         <section class="tab-view active" id="tab-home">
-          <!-- Left-Aligned Account & Portfolio Header (Hold 5s for Custom LARP Panel) -->
+          <!-- Left-Aligned Account & Portfolio Header (Hold 3s for LARP Panel) -->
           <div class="portfolio-hero" id="portfolioHero">
-            <button class="account-selector" id="accountTrigger" title="Tap to switch accounts • Hold 5s to customize">
+            <button class="account-selector" id="accountTrigger" title="Tap to switch accounts • Hold 3s to open LARP tools">
               <span id="accountName">Account 1</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="6 9 12 15 18 9"></polyline>
               </svg>
             </button>
 
-            <div class="total-balance" id="totalBalance" title="Hold 5s to customize">$0.04</div>
+            <div class="total-balance" id="totalBalance" title="Hold 3s to open LARP tools">$0.04</div>
 
             <div class="pnl-row positive" id="pnlRow">
               <span class="pnl-dollar" id="pnlDollar">+&lt;$0.01</span>
@@ -525,7 +519,7 @@
         <div class="sheet-content" id="modalSheetContent"></div>
       </div>
 
-      <!-- SECRET LARP CONTROL PANEL SHEET (Hold 5s on Account 1 / Balance) -->
+      <!-- SECRET LARP CONTROL PANEL SHEET (Hold 3s on Account / Balance) -->
       <div class="bottom-sheet larp-sheet" id="larpSheet" aria-hidden="true">
         <div class="sheet-handle"></div>
         <div class="larp-header">
@@ -629,8 +623,8 @@
                 <input type="text" id="larpHandle" class="larp-input" />
               </div>
               <div>
-                <span class="mini-label">Avatar (blank / whale / vault / URL)</span>
-                <input type="text" id="larpAvatar" class="larp-input" placeholder="Default / photo URL" />
+                <span class="mini-label">Avatar emoji (bebas) / photo URL</span>
+                <input type="text" id="larpAvatar" class="larp-input" placeholder="Contoh: 🐳 😎 👑" />
               </div>
               <div>
                 <span class="mini-label">Wallet Address</span>
@@ -754,8 +748,8 @@
     </div>
   </div>
 
-  <script src="icons.js"></script>
+  <script src="icons.js?v=emoji-center-6"></script>
   <script src="qr.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=larp-hold-3s"></script>
 </body>
 </html>
